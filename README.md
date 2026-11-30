@@ -1,0 +1,2 @@
+# NeuroMargin-An-SVM-Led-Optimization-Framework-for-Voice-Based-Parkinson-s-Disease-Classification
+NeuroMargin is a voice-based Parkinson’s classification research framework combining acoustic signal processing, CVXOPT-optimized RBF SVM, and theoretical Quantum PCA. It includes participant-grouped model evaluation and a Streamlit dashboard for WAV analysis and signal visualizations. Not intended for clinical diagnosis.
