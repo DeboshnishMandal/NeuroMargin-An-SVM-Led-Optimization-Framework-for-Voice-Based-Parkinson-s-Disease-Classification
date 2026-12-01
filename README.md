@@ -1,161 +1,82 @@
-# NeuroMargin
-### An Optimization-Driven Voice-Based Parkinson's Disease Classification Framework
+# NeuroMargin — Full Voice Research Project
 
-NeuroMargin is an experimental machine learning framework that explores Parkinson's disease classification using voice recordings. It combines digital signal processing, convex optimization, Support Vector Machines, and theoretical Quantum Principal Component Analysis (QPCA).
+A reproducible WAV-based Parkinson's research prototype focused on digital signal processing and a custom CVXOPT RBF Support Vector Machine. It extracts a consistent acoustic feature vector for training and inference, evaluates models using participant-disjoint folds, runs a theory-oriented Quantum PCA simulation, creates signal/model visualizations, and launches a Streamlit dashboard.
 
-The project focuses on developing an optimization-driven classification approach using acoustic characteristics extracted from voice recordings.
+## One-command start (Windows)
 
----
+1. Install **64-bit Python 3.13** and ensure `py --list` shows it.
+2. Extract this ZIP.
+3. Double-click `START_NEUROMARGIN.bat`.
 
-## 1. Project Overview
+The first run installs packages, downloads the MDVR-KCL archive (~606 MB), verifies its MD5, extracts the recordings, computes features, trains the custom CVXOPT RBF-SVM and reference models, runs the Quantum PCA theory simulation, generates graphs and opens the dashboard. It requires internet access and disk space for the archive plus extracted WAVs and features. Later starts reuse the local dataset and trained model.
 
-Parkinson's disease can affect speech production, resulting in changes in vocal characteristics such as pitch, frequency, intensity, and voice stability.
+## Dataset
 
-NeuroMargin investigates whether these acoustic variations can be used to distinguish between healthy individuals and individuals with Parkinson's disease.
+**MDVR-KCL — Mobile Device Voice Recordings at King's College London**  
+Zenodo record: https://zenodo.org/records/2867216  
+Direct archive: https://zenodo.org/records/2867216/files/26_29_09_2017_KCL.zip?download=1  
+DOI: https://doi.org/10.5281/zenodo.2867216  
+License: CC BY 4.0 (cite the source).
 
-The framework uses an RBF Support Vector Machine implemented through CVXOPT quadratic programming as its primary classification model.
+This corpus includes 37 participants (21 healthy controls, 16 PD) with WAV speech recordings. The project parses labels and participant IDs from filenames and performs grouped validation. This is a small research corpus, not a representative clinical population.
 
-## 2. Key Features
+## Project output
 
-- **Voice-Based Analysis:** Uses WAV recordings as the primary input modality.
-- **Digital Signal Processing:** Waveform analysis, FFT, spectrograms, MFCCs, and acoustic feature extraction.
-- **CVXOPT SVM:** Custom RBF-kernel SVM implemented using convex quadratic optimization.
-- **SVM Baseline:** Comparison with the Scikit-learn RBF-SVM implementation.
-- **Quantum PCA:** Theoretical exploration of quantum-inspired dimensionality reduction using mathematical concepts.
-- **Participant-Grouped Validation:** Uses speaker-grouped validation to reduce data leakage.
-- **Interactive Dashboard:** Streamlit interface for audio analysis, classification, and visualizations.
+- `models/voice_model.joblib` — primary custom CVXOPT RBF-SVM and feature schema
+- `models/sklearn_rbf_svm_baseline.joblib` — Scikit-learn RBF-SVM reference baseline
+- `results/tables/model_comparison.csv` — participant-disjoint OOF metrics
+- `results/tables/cvxopt_fold_diagnostics.csv` — support-vector counts and QP solver diagnostics per fold
+- `results/tables/extracted_training_features.csv` — computed training features
+- `results/tables/quantum_pca_eigenvalues.csv` — QPCA phase-derived eigenvalues and classical reference values
+- `results/figures/` — signal/feature and model-evaluation figures, QPCA plots and CG convergence
+- Streamlit dashboard — WAV upload, waveform/STFT/FFT inspection, experimental model output and acoustic features.
 
-## 3. Mathematical Components
+## Method
 
-### Support Vector Machine (SVM)
-The primary classifier uses an RBF kernel to model nonlinear relationships in acoustic feature space.
+- Audio input: WAV, mono or stereo, at least 2 seconds, up to 120 seconds.
+- Resampling: 16 kHz mono.
+- Features: MFCCs and deltas, spectral centroid/bandwidth/rolloff/flatness, RMS, zero-crossing rate, pitch statistics, silence fraction and duration.
+- Primary model: custom soft-margin RBF kernel SVM solved as a convex quadratic program using CVXOPT.
+- Baselines: Scikit-learn RBF SVM, Logistic Regression, Random Forest and Extra Trees.
+- Validation: StratifiedGroupKFold, grouped by participant. Recordings from a participant cannot be split across training and validation folds.
+- Quantum PCA: separate classical simulation of the density-matrix/unitary phase mapping. It is a theory demonstration, not a quantum circuit, hardware implementation or quantum speedup.
+- Signal visualizations: waveform, STFT spectrogram and FFT magnitude spectrum are displayed for uploaded WAVs.
 
-### Convex Optimization
-CVXOPT solves the dual optimization problem:
+## Important limitations
 
-\[
-\max_{\alpha}\sum_i\alpha_i-
-\frac{1}{2}\sum_i\sum_j
-\alpha_i\alpha_jy_iy_jK(x_i,x_j)
-\]
+This cannot reliably diagnose Parkinson's disease. The MDVR-KCL dataset has only 37 participants and its recordings are English speech from a particular acquisition context. A model trained on this cohort may not generalize to arbitrary languages, microphones, ages, accents, environments, sustained vowels, short clips or unrelated audio. The displayed class and probability are experimental model outputs, not clinical probabilities. Do not use them for medical decisions.
 
-Subject to:
+A universal classifier for any audio sample cannot be guaranteed from a small corpus. The model requires speech that is reasonably similar to its training data. For scientifically stronger results, validate externally on independent, demographically diverse cohorts and use clinician-reviewed labels.
 
-\[
-0\leq\alpha_i\leq C
-\]
+## Retraining
 
-\[
-\sum_i\alpha_i y_i=0
-\]
+Delete `models/voice_model.joblib` and run `START_NEUROMARGIN.bat` again. Or activate `.venv` and run `python scripts/train.py`.
 
-### Quantum Principal Component Analysis (QPCA)
-QPCA is explored through a theoretical mathematical approach involving density matrices, eigenvalues, and quantum-inspired phase estimation concepts. It is a theoretical component rather than a physical quantum computing implementation.
+## Citation
 
-### Signal Processing
-Audio recordings are processed to extract acoustic information, including:
-- Mel-Frequency Cepstral Coefficients (MFCCs)
-- Frequency-domain characteristics
-- Pitch-related features
-- Signal energy
-- Spectrogram representations
+Jaeger, H., Trivedi, D., & Stadtschnitzer, M. (2019). *Mobile Device Voice Recordings at King's College London (MDVR-KCL) from both early and advanced Parkinson's disease patients and healthy controls*. Zenodo. https://doi.org/10.5281/zenodo.2867216
 
-## 4. Technology Stack
+Also retain the original UCI-489 dataset in `data/raw/` if you want to compare the earlier acoustic-feature experiments; it is not used to train the WAV classifier.
 
-| Technology | Purpose |
-|---|---|
-| Python | Core development |
-| CVXOPT | Convex optimization |
-| Scikit-learn | Baseline machine learning models |
-| Librosa | Audio processing |
-| NumPy | Numerical computation |
-| SciPy | Scientific computing |
-| Matplotlib | Data visualization |
-| Streamlit | Interactive dashboard |
 
-## 5. Datasets
+## Additional UCI-489 feature analysis
+The bundled UCI-489 CSV is analyzed separately to produce feature variance, feature correlation, PCA, parameter boxplots and participant-grouped model metrics under `results/uci489/`. These tabular-feature results are **not** used to train the WAV classifier; the WAV classifier is trained only on MDVR-KCL raw WAVs so training and inference share the same feature extractor.
 
-The project uses publicly available Parkinson's voice datasets:
+## Fast relaunch behavior (incremental setup)
 
-- **MDVR-KCL Dataset:** Voice recordings used for audio-based feature extraction and classification.
-- **UCI Parkinson's Replicated Acoustic Features Dataset:** Acoustic feature data used for supplementary analysis.
+Use `START_NEUROMARGIN.bat` for both first launch and later launches.
 
-Dataset sources:
+- **First launch:** creates `.venv`, installs requirements, downloads/verifies and extracts MDVR-KCL if it is not already present, generates the UCI-489 analysis, trains the custom CVXOPT RBF-SVM and reference models, runs the Quantum PCA theory simulation, then opens Streamlit. The dataset download and first training can take substantial time.
+- **Later launches:** reuses the virtual environment, cached dataset, analysis outputs, and trained model. It skips pip installation, dataset preparation, UCI analysis, audio feature extraction, and model training when their tracked inputs have not changed; it goes straight to Streamlit.
+- If `requirements.txt`, the analysis script/input CSV, CVXOPT SVM implementation, QPCA simulation, or model training/audio pipeline code changes, only the affected stage is rerun.
+- Run `FORCE_RETRAIN.bat` when you deliberately want to retrain the voice model with the already-prepared dataset.
+- `.setup` contains cache fingerprints. If you manually replace or edit the extracted WAV dataset, delete `.setup\mdvr_kcl_ready.json` and `.setup\voice_model.json` before launching so the dataset manifest and model are rebuilt.
 
-- [MDVR-KCL Dataset – Zenodo](https://doi.org/10.5281/zenodo.2867216)
-- [UCI Parkinson's Dataset](https://doi.org/10.24432/C5701F)
+The fast path assumes the extracted research dataset is unchanged after preparation. It deliberately avoids rescanning hundreds of WAV files on every launch.
 
-Please refer to the original dataset sources for their licensing and usage conditions.
 
-## 6. Installation and Execution
+## Revised technical focus
+The main technical contribution is now the custom CVXOPT RBF-SVM dual quadratic program. The previous Scikit-learn RBF SVM remains as a baseline. Signal-processing visualizations have been added to the upload workflow. Conventional PCA is no longer generated in the main training script. Quantum PCA is presented as a separate theory-oriented classical simulation of the density-matrix phase mapping; it is not used as an input to the primary SVM. See `docs/METHODOLOGY.md` and `docs/QUANTUM_PCA_THEORY.md`.
 
-### Prerequisites
-- Windows 10/11
-- Python 3.11 or compatible version supported by the project dependencies
-- Git (optional)
-
-### Clone the Repository
-
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd <REPOSITORY_FOLDER>
-```
-
-### Run the Project
-
-If using the included launcher:
-
-```bash
-START_NEUROMARGIN.bat
-```
-
-The launcher is designed to automate environment setup, dependency installation, dataset preparation, and project execution.
-
-The MDVR-KCL dataset requires a one-time download of approximately 600 MB. Once downloaded and extracted, the dataset is reused on subsequent runs.
-
-### Launch the Dashboard Manually
-
-If the environment has already been configured:
-
-```bash
-streamlit run app.py
-```
-
-*Note: The dashboard command assumes the Streamlit entry-point file is named `app.py`.*
-
-## 7. Project Workflow
-
-1. Load voice recordings.
-2. Preprocess audio signals.
-3. Extract acoustic features.
-4. Analyze signal characteristics through visualizations.
-5. Prepare features for classification.
-6. Train the CVXOPT-based RBF-SVM.
-7. Compare results with the Scikit-learn SVM baseline.
-8. Evaluate performance using participant-grouped validation.
-9. Display results through the Streamlit dashboard.
-
-## 8. Intended Applications
-
-NeuroMargin demonstrates how mathematical optimization and acoustic signal processing can be applied to biomedical machine learning research.
-
-It provides an experimental platform for studying voice-based classification and comparing optimization-based machine learning approaches.
-
-## 9. Limitations
-
-- Results depend on the quality and size of the available datasets.
-- Voice characteristics alone cannot establish a clinical diagnosis.
-- QPCA is explored theoretically; no physical quantum computer or quantum speedup is demonstrated.
-- The framework is an academic prototype and has not been clinically validated.
-
-**NeuroMargin is intended for educational and research purposes only. It is not a medical diagnostic system.**
-
----
-
-## 10. Acknowledgements
-
-Developed as an academic project exploring the intersection of mathematical computing, convex optimization, digital signal processing, and machine learning.
-
-**Project:** NeuroMargin  
-**Domain:** Machine Learning | Mathematical Optimization | Signal Processing  
-**Institution:** Amrita Vishwa Vidyapeetham, Bengaluru
+## Updating an existing installation
+Extract the revised source ZIP directly over the existing `NeuroMargin_Full_Project` folder, allowing files to be replaced. Do not delete `.venv`, `data`, `.setup`, or existing dataset files. The next `START_NEUROMARGIN.bat` launch detects the changed requirements/code and retrains the primary CVXOPT model using the existing local WAV dataset. It does not intentionally redownload the dataset when the existing `.setup/mdvr_kcl_ready.json` marker is present. CVXOPT must be available in the existing virtual environment; if it is missing, the incremental bootstrap installs requirements.
